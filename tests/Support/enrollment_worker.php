@@ -3,7 +3,7 @@
 use App\Exceptions\BusinessRuleViolation;
 use App\Services\EnrollmentService;
 
-require dirname(__DIR__, 2).'/vendor/autoload.php';
+require dirname(__DIR__).'/bootstrap.php';
 
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();

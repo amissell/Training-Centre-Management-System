@@ -9,11 +9,14 @@ use App\Models\Trainer;
 use App\Models\TrainingGroup;
 use App\Services\EnrollmentService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class ConcurrentCapacityTest extends TestCase
 {
+    use DatabaseMigrations;
+
     public function test_group_lock_serializes_simultaneous_enrollments_at_capacity(): void
     {
         $course = Course::factory()->create();

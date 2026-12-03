@@ -15,6 +15,12 @@ COPY --from=composer:2.8.6 /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist --optimize-autoloader
 
+# Test dependencies stay in a separate image target and are never copied into app.
+FROM php-runtime AS php-test-dependencies
+COPY --from=composer:2.8.6 /usr/bin/composer /usr/bin/composer
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-scripts --prefer-dist --optimize-autoloader
+
 # Compile production Vite assets in a separate Node stage.
 FROM node:24.11.1-alpine3.22 AS frontend-assets
 WORKDIR /var/www/html
@@ -37,6 +43,17 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 USER www-data
 EXPOSE 9000
 CMD ["php-fpm", "-F"]
+
+# PHPUnit runner with dev dependencies; this target receives credentials only at runtime.
+FROM php-runtime AS test
+COPY --chown=www-data:www-data . .
+COPY --from=php-test-dependencies --chown=www-data:www-data /var/www/html/vendor ./vendor
+COPY docker/php/zz-tcms.ini /usr/local/etc/php/conf.d/zz-tcms.ini
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && php artisan package:discover --ansi --no-interaction \
+    && chown -R www-data:www-data storage bootstrap/cache
+USER www-data
+CMD ["./vendor/bin/phpunit"]
 
 # Development Vite service. The node_modules volume is seeded from this image.
 FROM node:24.11.1-alpine3.22 AS frontend-dev
