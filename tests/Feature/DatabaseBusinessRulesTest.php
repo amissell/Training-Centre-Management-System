@@ -11,10 +11,8 @@ use App\Models\PaymentMethod;
 use App\Models\PaymentReversal;
 use App\Models\Student;
 use App\Models\Trainer;
-use App\Models\TrainerCompensation;
 use App\Models\TrainerCompensationAgreement;
 use App\Models\TrainingGroup;
-use App\Models\TrainingSession;
 use App\Models\User;
 use App\Services\EnrollmentService;
 use App\Services\StudentPaymentService;
@@ -25,6 +23,7 @@ use App\Services\TrainingGroupService;
 use App\Services\TrainingSessionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DatabaseBusinessRulesTest extends TestCase
@@ -253,8 +252,33 @@ class DatabaseBusinessRulesTest extends TestCase
         $this->assertSame('400.00', $summary['total_paid']);
         $this->assertSame('100.00', $summary['remaining_balance']);
 
+        $advance = $service->recordAdvancePayment([
+            'trainer_id' => $trainer->id, 'payment_method_id' => $method->id, 'amount' => '80.00',
+        ]);
+        $summary = $service->summary($trainer->id);
+        $this->assertSame('400.00', $summary['total_paid'], 'Unallocated advances are not compensation paid.');
+        $this->assertSame('100.00', $summary['remaining_balance']);
+        $this->assertSame('80.00', $summary['advance_credit']);
+
+        $advanceAllocation = $service->applyAdvance($advance->id, $comp->id, '80.00', (string) Str::uuid());
+        $summary = $service->summary($trainer->id);
+        $this->assertSame('480.00', $summary['total_paid']);
+        $this->assertSame('20.00', $summary['remaining_balance']);
+        $this->assertSame('0.00', $summary['advance_credit']);
+
+        $service->releaseAllocation($advanceAllocation->id, (string) Str::uuid());
+        $summary = $service->summary($trainer->id);
+        $this->assertSame('400.00', $summary['total_paid'], 'A released allocation reverses its payment application.');
+        $this->assertSame('100.00', $summary['remaining_balance']);
+        $this->assertSame('80.00', $summary['advance_credit']);
+
+        app(TrainerCompensationService::class)->adjust($comp->id, '25.00', 'Approved correction', null);
+        $summary = $service->summary($trainer->id);
+        $this->assertSame('25.00', $summary['total_adjustments']);
+        $this->assertSame('125.00', $summary['remaining_balance']);
+
         $this->expectException(BusinessRuleViolation::class);
-        app(TrainerCompensationService::class)->adjust($comp->id, '-101.00', 'Correction', null);
+        app(TrainerCompensationService::class)->adjust($comp->id, '-126.00', 'Correction', null);
     }
 
     public function test_agreement_periods_reject_overlaps_and_cancelled_sessions_do_not_earn_compensation(): void

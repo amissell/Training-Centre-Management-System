@@ -69,6 +69,12 @@ This repository is initialized on Laravel 13 and uses Docker Compose for PHP-FPM
 4. Apply migrations to this Compose database with `docker compose exec app php artisan migrate --force`.
 5. Open <http://localhost:8080>. The optional Vite dev server can be started with `docker compose --profile dev up -d vite`; it is available at <http://localhost:5173>.
 
+### Admin access
+
+After the `is_admin` migration has been applied to the intended application database, create an administrator interactively with `docker compose exec app php artisan admin:create`. The command prompts for the name, email, and a confirmed password (minimum 12 characters); it has no default credentials. Sign in at `/admin/login`. Public registration is not available.
+
+For local HTTP development, keep `SESSION_SECURE_COOKIE=false`. For an HTTPS deployment (including TLS terminated by a trusted reverse proxy), set `SESSION_SECURE_COOKIE=true` in that deployment's environment before starting the app container. This flag is passed to PHP-FPM by Compose and is not hardcoded on for local HTTP.
+
 The current checkout already has a local ignored `.env` with generated credentials. Keep that file private and out of source control. Compose reads it at runtime; `.dockerignore` keeps it out of build contexts and image layers.
 
 ### Common commands
@@ -103,4 +109,4 @@ Protect backup files as sensitive data and store production backups outside the 
 - `package.json` and `package-lock.json` lock frontend dependencies and scripts; `vite.config.js` wires Laravel's asset plugin to Tailwind CSS.
 - `resources/css/app.css` imports Tailwind CSS. The build uses system fonts and does not fetch font assets from a third party.
 
-This phase contains the framework skeleton and development infrastructure only. Authentication, dashboard UI and TCMS business modules are planned for later phases.
+The application includes admin authentication and a database-backed dashboard. TCMS management modules beyond the dashboard remain out of scope for this phase.

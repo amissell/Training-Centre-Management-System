@@ -128,24 +128,117 @@ class TrainerPaymentService
 
     public function summary(int $trainerId, string $currency = 'MAD'): array
     {
-        $compensations = TrainerCompensation::query()->where('trainer_id', $trainerId)
-            ->where('currency_code', $currency)->where('status', 'approved')->get(['id', 'earned_amount']);
-        $earned = 0;
-        foreach ($compensations as $compensation) {
-            $earned += Money::cents($compensation->earned_amount);
-            $earned += TrainerCompensationAdjustment::query()->where('trainer_compensation_id', $compensation->id)
-                ->get(['amount'])->sum(fn ($row): int => Money::signedCents($row->amount));
+        return $this->summaries($currency, $trainerId)[$trainerId] ?? $this->emptySummary($currency);
+    }
+
+    /** Return allocation-based summaries using grouped database aggregates. */
+    public function summaries(string $currency = 'MAD', ?int $trainerId = null): array
+    {
+        $totals = [];
+        $initialize = static function (int|string $id) use (&$totals): void {
+            $totals[$id] ??= ['earned' => '0', 'adjustments' => '0', 'paid' => '0', 'advances' => '0'];
+        };
+
+        $earned = TrainerCompensation::query()->where('currency_code', $currency)->where('status', 'approved')
+            ->when($trainerId !== null, fn ($query) => $query->where('trainer_id', $trainerId))
+            ->select('trainer_id')->selectRaw('SUM(earned_amount) AS amount')->groupBy('trainer_id')->get();
+        foreach ($earned as $row) {
+            $initialize($row->trainer_id);
+            $totals[$row->trainer_id]['earned'] = Money::aggregateCents((string) $row->amount);
         }
 
-        $paid = TrainerPayment::query()->where('trainer_id', $trainerId)->where('currency_code', $currency)
-            ->get(['amount'])->sum(fn ($row): int => Money::cents($row->amount));
+        $adjustments = DB::table('trainer_compensation_adjustments as a')
+            ->join('trainer_compensations as c', 'c.id', '=', 'a.trainer_compensation_id')
+            ->where('c.currency_code', $currency)->where('c.status', 'approved')
+            ->when($trainerId !== null, fn ($query) => $query->where('c.trainer_id', $trainerId))
+            ->select('c.trainer_id')->selectRaw('SUM(a.amount) AS amount')->groupBy('c.trainer_id')->get();
+        foreach ($adjustments as $row) {
+            $initialize($row->trainer_id);
+            $totals[$row->trainer_id]['adjustments'] = Money::aggregateCents((string) $row->amount);
+        }
+
+        $paid = DB::table('trainer_payment_allocations as a')
+            ->join('trainer_compensations as c', 'c.id', '=', 'a.trainer_compensation_id')
+            ->where('c.currency_code', $currency)->where('c.status', 'approved')
+            ->when($trainerId !== null, fn ($query) => $query->where('c.trainer_id', $trainerId))
+            ->select('c.trainer_id')
+            ->selectRaw("SUM(CASE WHEN a.operation = 'apply' THEN a.amount ELSE -a.amount END) AS amount")
+            ->groupBy('c.trainer_id')->get();
+        foreach ($paid as $row) {
+            $initialize($row->trainer_id);
+            $totals[$row->trainer_id]['paid'] = Money::aggregateCents((string) $row->amount);
+        }
+
+        $advances = TrainerPayment::query()->where('currency_code', $currency)->where('kind', 'advance')
+            ->when($trainerId !== null, fn ($query) => $query->where('trainer_id', $trainerId))
+            ->select('trainer_id')->selectRaw('SUM(amount) AS amount')->groupBy('trainer_id')->get();
+        foreach ($advances as $row) {
+            $initialize($row->trainer_id);
+            $totals[$row->trainer_id]['advances'] = Money::aggregateCents((string) $row->amount);
+        }
+
+        $allocatedAdvances = DB::table('trainer_payment_allocations as a')
+            ->join('trainer_payments as p', 'p.id', '=', 'a.trainer_payment_id')
+            ->where('p.currency_code', $currency)->where('p.kind', 'advance')
+            ->when($trainerId !== null, fn ($query) => $query->where('p.trainer_id', $trainerId))
+            ->select('p.trainer_id')
+            ->selectRaw("SUM(CASE WHEN a.operation = 'apply' THEN a.amount ELSE -a.amount END) AS amount")
+            ->groupBy('p.trainer_id')->get();
+        foreach ($allocatedAdvances as $row) {
+            $initialize($row->trainer_id);
+            $totals[$row->trainer_id]['advances'] = Money::subtractCents(
+                $totals[$row->trainer_id]['advances'],
+                Money::aggregateCents((string) $row->amount),
+            );
+        }
+
+        foreach ($totals as $trainerId => $total) {
+            $totals[$trainerId] = [
+                'currency_code' => $currency,
+                'total_earned' => Money::decimalFromCents($total['earned']),
+                'total_adjustments' => Money::decimalFromCents($total['adjustments']),
+                'total_paid' => Money::decimalFromCents($total['paid']),
+                'remaining_balance' => Money::decimalFromCents(Money::maxZeroCents(Money::subtractCents(
+                    Money::addCents($total['earned'], $total['adjustments']), $total['paid'],
+                ))),
+                'advance_credit' => Money::decimalFromCents(Money::maxZeroCents($total['advances'])),
+            ];
+        }
+
+        return $totals;
+    }
+
+    /** Allocation-based totals for dashboard reporting, never mixing currencies. */
+    public function aggregateSummary(string $currency = 'MAD'): array
+    {
+        $aggregate = ['earned' => '0', 'adjustments' => '0', 'paid' => '0', 'remaining' => '0', 'advances' => '0'];
+        foreach ($this->summaries($currency) as $summary) {
+            $aggregate['earned'] = Money::addCents($aggregate['earned'], Money::aggregateCents($summary['total_earned']));
+            $aggregate['adjustments'] = Money::addCents($aggregate['adjustments'], Money::aggregateCents($summary['total_adjustments']));
+            $aggregate['paid'] = Money::addCents($aggregate['paid'], Money::aggregateCents($summary['total_paid']));
+            $aggregate['remaining'] = Money::addCents($aggregate['remaining'], Money::aggregateCents($summary['remaining_balance']));
+            $aggregate['advances'] = Money::addCents($aggregate['advances'], Money::aggregateCents($summary['advance_credit']));
+        }
 
         return [
             'currency_code' => $currency,
-            'total_earned' => Money::decimal($earned),
-            'total_paid' => Money::decimal($paid),
-            'remaining_balance' => Money::decimal(max(0, $earned - $paid)),
-            'advance_credit' => Money::decimal(max(0, $paid - $earned)),
+            'total_earned' => Money::decimalFromCents($aggregate['earned']),
+            'total_adjustments' => Money::decimalFromCents($aggregate['adjustments']),
+            'total_paid' => Money::decimalFromCents($aggregate['paid']),
+            'remaining_balance' => Money::decimalFromCents($aggregate['remaining']),
+            'advance_credit' => Money::decimalFromCents($aggregate['advances']),
+        ];
+    }
+
+    private function emptySummary(string $currency): array
+    {
+        return [
+            'currency_code' => $currency,
+            'total_earned' => '0.00',
+            'total_adjustments' => '0.00',
+            'total_paid' => '0.00',
+            'remaining_balance' => '0.00',
+            'advance_credit' => '0.00',
         ];
     }
 
