@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\BusinessRuleViolation;
 use App\Models\Enrollment;
+use App\Models\Student;
 use App\Models\TrainingGroup;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +16,13 @@ class EnrollmentService
     {
         return DB::transaction(function () use ($studentId, $groupId, $status): Enrollment {
             $group = TrainingGroup::query()->lockForUpdate()->with('course')->findOrFail($groupId);
+            $student = Student::query()->lockForUpdate()->findOrFail($studentId);
+            if ($student->status !== 'active') {
+                throw new BusinessRuleViolation('Only active students can be enrolled.');
+            }
+            if (! in_array($group->status, ['planned', 'active'], true) || $group->course->status !== 'active') {
+                throw new BusinessRuleViolation('Enrollments require an open group and active course.');
+            }
             $this->assertCanReserveSeat($group, $status);
 
             return Enrollment::query()->create([
@@ -34,6 +42,13 @@ class EnrollmentService
             $snapshot = Enrollment::query()->findOrFail($enrollmentId);
             $group = TrainingGroup::query()->lockForUpdate()->findOrFail($snapshot->training_group_id);
             $enrollment = Enrollment::query()->lockForUpdate()->findOrFail($enrollmentId);
+
+            if (in_array($status, self::CAPACITY_STATUSES, true)) {
+                $student = Student::query()->lockForUpdate()->findOrFail($enrollment->student_id);
+                if ($student->status !== 'active' || ! in_array($group->status, ['planned', 'active'], true)) {
+                    throw new BusinessRuleViolation('Only active students can reserve a seat in an open group.');
+                }
+            }
 
             if (in_array($status, self::CAPACITY_STATUSES, true) && ! in_array($enrollment->status, self::CAPACITY_STATUSES, true)) {
                 $this->assertCanReserveSeat($group, $status);

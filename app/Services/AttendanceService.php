@@ -11,6 +11,33 @@ use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {
+    /** @param array<int, array{status:string,notes?:?string}> $records */
+    public function saveForSession(int $sessionId, array $records, ?int $markedBy = null): void
+    {
+        DB::transaction(function () use ($sessionId, $records, $markedBy): void {
+            $session = TrainingSession::query()->lockForUpdate()->findOrFail($sessionId);
+            $group = TrainingGroup::query()->lockForUpdate()->findOrFail($session->training_group_id);
+            if ($session->status === 'cancelled') {
+                throw new BusinessRuleViolation('Attendance cannot be recorded for a cancelled session.');
+            }
+            $ids = array_map('intval', array_keys($records));
+            $enrollments = Enrollment::query()->where('training_group_id', $group->id)->whereIn('id', $ids)
+                ->lockForUpdate()->get()->keyBy('id');
+            if ($enrollments->count() !== count(array_unique($ids))) {
+                throw new BusinessRuleViolation('Every attendance entry must belong to an enrollment in this group.');
+            }
+            foreach ($records as $id => $record) {
+                if (! in_array($record['status'] ?? '', ['present', 'absent', 'late'], true)) {
+                    throw new BusinessRuleViolation('Attendance status must be present, absent, or late.');
+                }
+                AttendanceRecord::query()->updateOrCreate(
+                    ['training_session_id' => $session->id, 'enrollment_id' => (int) $id],
+                    ['training_group_id' => $group->id, 'status' => $record['status'], 'notes' => $record['notes'] ?? null, 'marked_by' => $markedBy],
+                );
+            }
+        }, 5);
+    }
+
     public function mark(int $sessionId, int $enrollmentId, string $status, ?string $notes = null, ?int $markedBy = null): AttendanceRecord
     {
         return DB::transaction(function () use ($sessionId, $enrollmentId, $status, $notes, $markedBy): AttendanceRecord {

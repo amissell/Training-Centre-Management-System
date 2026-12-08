@@ -116,6 +116,9 @@
             @if (session('status'))
                 <x-admin.alert type="success" class="mb-5" data-toast>{{ session('status') }}</x-admin.alert>
             @endif
+            @if ($errors->has('business_rule'))
+                <x-admin.alert type="error" class="mb-5">{{ $errors->first('business_rule') }}</x-admin.alert>
+            @endif
 
             @yield('content')
         </main>
