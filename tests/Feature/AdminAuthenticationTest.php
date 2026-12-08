@@ -18,7 +18,7 @@ class AdminAuthenticationTest extends TestCase
 
     public function test_admin_login_page_is_available_without_registration(): void
     {
-        $this->get(route('admin.login'))->assertOk()->assertSee('Admin sign in')->assertSee('Password');
+        $this->get(route('admin.login'))->assertOk()->assertSee('Sign in to your account')->assertSee('Password');
     }
 
     public function test_dashboard_redirects_guests_to_admin_login(): void
