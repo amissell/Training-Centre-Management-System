@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DirectoryFilterRequest;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 abstract class ManagedResourceController extends Controller
@@ -49,6 +50,7 @@ abstract class ManagedResourceController extends Controller
     {
         $data = app($this->requestClass)->validated();
         $item = ($this->modelClass)::query()->create($this->prepare($data));
+        app(AuditLogger::class)->record($request->user(), $this->resource.'.created', $item, array_keys($data), $request);
 
         return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' created.');
     }
@@ -73,16 +75,20 @@ abstract class ManagedResourceController extends Controller
     public function update(Request $request, int $id)
     {
         $item = ($this->modelClass)::query()->findOrFail($id);
-        $item->fill($this->prepare(app($this->requestClass)->validated()))->save();
+        $item->fill($this->prepare(app($this->requestClass)->validated()));
+        $changedFields = array_keys($item->getDirty());
+        $item->save();
+        app(AuditLogger::class)->record($request->user(), $this->resource.'.updated', $item, $changedFields, $request);
 
         return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' updated.');
     }
 
-    public function archive(int $id)
+    public function archive(Request $request, int $id)
     {
         $item = ($this->modelClass)::query()->findOrFail($id);
         $item->status = in_array('archived', $this->statuses, true) ? 'archived' : 'inactive';
         $item->save();
+        app(AuditLogger::class)->record($request->user(), $this->resource.'.archived', $item, ['status'], $request);
 
         return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' archived.');
     }

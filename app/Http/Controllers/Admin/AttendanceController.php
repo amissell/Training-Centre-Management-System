@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MarkAttendanceRequest;
 use App\Models\TrainingSession;
 use App\Services\AttendanceService;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
@@ -25,9 +26,10 @@ class AttendanceController extends Controller
         return view('admin.attendance.show', compact('item', 'records'));
     }
 
-    public function update(MarkAttendanceRequest $r, int $session, AttendanceService $service)
+    public function update(MarkAttendanceRequest $r, int $session, AttendanceService $service, AuditLogger $audit)
     {
         $service->saveForSession($session, $r->validated('records'), $r->user()->id);
+        $audit->record($r->user(), 'attendance.updated', TrainingSession::query()->findOrFail($session), ['attendance_records'], $r);
 
         return back()->with('status', 'Attendance saved.');
     }

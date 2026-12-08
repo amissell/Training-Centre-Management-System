@@ -10,6 +10,7 @@ use App\Models\Classroom;
 use App\Models\TrainingGroup;
 use App\Models\TrainingSession;
 use App\Services\TrainingSessionService;
+use App\Services\AuditLogger;
 
 class TrainingSessionController extends Controller
 {
@@ -25,9 +26,10 @@ class TrainingSessionController extends Controller
         return view('admin.schedules.form', ['item' => new TrainingSession, 'groups' => TrainingGroup::with('trainer', 'course')->whereIn('status', ['planned', 'active'])->get(), 'classrooms' => Classroom::where('status', 'active')->orderBy('name')->get()]);
     }
 
-    public function store(TrainingSessionRequest $r, TrainingSessionService $s)
+    public function store(TrainingSessionRequest $r, TrainingSessionService $s, AuditLogger $audit)
     {
         $session = $s->create($r->validated());
+        $audit->record($r->user(), 'training-session.created', $session, ['training_group_id', 'classroom_id', 'starts_at', 'ends_at'], $r);
 
         return redirect()->route('admin.schedules.show', $session)->with('status', 'Session scheduled.');
     }
@@ -46,23 +48,26 @@ class TrainingSessionController extends Controller
         return view('admin.schedules.form', ['item' => $item, 'groups' => TrainingGroup::with('trainer', 'course')->whereKey($item->training_group_id)->get(), 'classrooms' => Classroom::where('status', 'active')->orWhereKey($item->classroom_id)->get()]);
     }
 
-    public function update(TrainingSessionRequest $r, int $id, TrainingSessionService $s)
+    public function update(TrainingSessionRequest $r, int $id, TrainingSessionService $s, AuditLogger $audit)
     {
         $session = $s->update($id, $r->validated());
+        $audit->record($r->user(), 'training-session.updated', $session, ['classroom_id', 'starts_at', 'ends_at'], $r);
 
         return redirect()->route('admin.schedules.show', $session)->with('status', 'Session updated.');
     }
 
-    public function complete(CompleteTrainingSessionRequest $r, int $id, TrainingSessionService $s)
+    public function complete(CompleteTrainingSessionRequest $r, int $id, TrainingSessionService $s, AuditLogger $audit)
     {
-        $s->complete($id, (int) $r->validated('actual_minutes'));
+        $session = $s->complete($id, (int) $r->validated('actual_minutes'));
+        $audit->record($r->user(), 'training-session.completed', $session, ['status', 'actual_minutes'], $r);
 
         return back()->with('status', 'Session marked completed.');
     }
 
-    public function cancel(int $id, TrainingSessionService $s)
+    public function cancel(\Illuminate\Http\Request $request, int $id, TrainingSessionService $s, AuditLogger $audit)
     {
-        $s->cancel($id);
+        $session = $s->cancel($id);
+        $audit->record($request->user(), 'training-session.cancelled', $session, ['status'], $request);
 
         return back()->with('status', 'Session cancelled.');
     }

@@ -47,7 +47,7 @@
         <div class="flex h-[4.5rem] items-center gap-3 border-b border-white/10 px-5">
             <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500 text-xs font-black tracking-tight text-white shadow-lg shadow-indigo-950/40">TC</span>
             <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold tracking-tight">Training Centre</p>
+                <p class="truncate text-sm font-semibold tracking-tight">{{ $centreName }}</p>
                 <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Management system</p>
             </div>
             <button class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 lg:hidden" type="button" aria-label="Close navigation" data-sidebar-close>

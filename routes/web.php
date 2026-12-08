@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\TrainingGroupController;
@@ -23,7 +25,7 @@ Route::post('/admin/login', [AdminSessionController::class, 'store'])
 Route::post('/admin/logout', [AdminSessionController::class, 'destroy'])
     ->middleware('auth')->name('admin.logout');
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'admin', 'security.headers'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::resource('students', StudentController::class)->except('destroy')->parameters(['students' => 'id']);
     Route::patch('students/{id}/archive', [StudentController::class, 'archive'])->name('students.archive');
@@ -34,7 +36,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('classrooms', ClassroomController::class)->except('destroy')->parameters(['classrooms' => 'id']);
     Route::patch('classrooms/{id}/archive', [ClassroomController::class, 'archive'])->name('classrooms.archive');
     Route::resource('training-groups', TrainingGroupController::class)->except('destroy')->parameters(['training-groups' => 'id']);
-    Route::patch('training-groups/{id}/archive', [TrainingGroupController::class, 'archive'])->name('training-groups.archive');
     Route::get('enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::get('enrollments/create', [EnrollmentController::class, 'create'])->name('enrollments.create');
     Route::post('enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
@@ -48,4 +49,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('attendance/{session}', [AttendanceController::class, 'update'])->name('attendance.update');
     Route::resource('payments', PaymentController::class)->only(['index', 'create', 'store', 'show'])->parameters(['payments' => 'id']);
     Route::post('payments/{id}/reverse', [PaymentController::class, 'reverse'])->name('payments.reverse');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [ReportController::class, 'export'])->middleware('throttle:30,1')->name('reports.export');
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::put('settings/admin', [SettingsController::class, 'updateAdmin'])->name('settings.admin.update');
+    Route::put('settings/centre', [SettingsController::class, 'updateCentre'])->name('settings.centre.update');
 });

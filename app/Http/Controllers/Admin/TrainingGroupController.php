@@ -34,6 +34,7 @@ class TrainingGroupController extends ManagedResourceController
     {
         $data = app(TrainingGroupRequest::class)->validated();
         $group = app(TrainingGroupService::class)->create($data);
+        app(\App\Services\AuditLogger::class)->record($request->user(), 'training-groups.created', $group, array_keys($data), $request);
 
         return redirect()->route('admin.training-groups.show', $group)->with('status', 'Training group created.');
     }
@@ -42,6 +43,7 @@ class TrainingGroupController extends ManagedResourceController
     {
         $data = app(TrainingGroupRequest::class)->validated();
         $group = app(TrainingGroupService::class)->update($id, $data);
+        app(\App\Services\AuditLogger::class)->record($request->user(), 'training-groups.updated', $group, array_keys($data), $request);
 
         return redirect()->route('admin.training-groups.show', $group)->with('status', 'Training group updated.');
     }

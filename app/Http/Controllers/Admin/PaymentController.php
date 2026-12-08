@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Services\StudentPaymentService;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -30,11 +31,12 @@ class PaymentController extends Controller
         return view('admin.payments.form', compact('enrollments', 'methods'));
     }
 
-    public function store(StudentPaymentRequest $r, StudentPaymentService $service)
+    public function store(StudentPaymentRequest $r, StudentPaymentService $service, AuditLogger $audit)
     {
         $data = $r->validated();
         $data['recorded_by'] = $r->user()->id;
         $payment = $service->record($data);
+        $audit->record($r->user(), 'payment.recorded', $payment, ['enrollment_id', 'payment_method_id', 'amount', 'paid_at'], $r);
 
         return redirect()->route('admin.payments.show', $payment)->with('status', 'Payment recorded and receipt issued.');
     }
@@ -46,10 +48,11 @@ class PaymentController extends Controller
         return view('admin.payments.show', compact('item'));
     }
 
-    public function reverse(PaymentReversalRequest $r, int $id, StudentPaymentService $service)
+    public function reverse(PaymentReversalRequest $r, int $id, StudentPaymentService $service, AuditLogger $audit)
     {
         $data = $r->validated();
-        $service->reverse($id, $data['amount'], $data['reason'], $r->user()->id);
+        $reversal = $service->reverse($id, $data['amount'], $data['reason'], $r->user()->id);
+        $audit->record($r->user(), 'payment.reversed', $reversal, ['payment_id', 'amount', 'reason'], $r);
 
         return back()->with('status', 'Payment reversal recorded.');
     }

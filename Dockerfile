@@ -55,6 +55,15 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 USER www-data
 CMD ["./vendor/bin/phpunit"]
 
+# Immutable production app: disable timestamp checks after the image is built.
+FROM app AS app-production
+COPY --chown=www-data:www-data docker/php/zz-production.ini /usr/local/etc/php/conf.d/zzz-production.ini
+
+# Nginx serves the public assets built into the matching production image.
+FROM nginx:1.28.0-alpine AS nginx-production
+COPY --from=app /var/www/html/public /var/www/html/public
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
 # Development Vite service. The node_modules volume is seeded from this image.
 FROM node:24.11.1-alpine3.22 AS frontend-dev
 WORKDIR /var/www/html
