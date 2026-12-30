@@ -15,9 +15,7 @@ use App\Http\Controllers\Admin\TrainingSessionController;
 use App\Http\Controllers\Auth\AdminSessionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/admin');
 
 Route::get('/admin/login', [AdminSessionController::class, 'create'])->name('admin.login');
 Route::post('/admin/login', [AdminSessionController::class, 'store'])

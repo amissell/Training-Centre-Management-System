@@ -19,6 +19,12 @@ class ReportService
             ? $definition['query']
             : $definition['query']->paginate(25)->withQueryString();
 
+        if ($definition['rows'] instanceof LengthAwarePaginator) {
+            $definition['rows']->setCollection($definition['rows']->getCollection()->map(
+                fn (object $row): object => (object) array_diff_key((array) $row, ['id' => true]),
+            ));
+        }
+
         unset($definition['query']);
 
         return $definition;

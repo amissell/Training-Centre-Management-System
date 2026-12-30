@@ -26,6 +26,9 @@ abstract class ManagedResourceController extends Controller
     public function index(DirectoryFilterRequest $request)
     {
         $query = ($this->modelClass)::query();
+        if ($this->resource === 'training-groups') {
+            $query->with(['course', 'trainer']);
+        }
         if ($request->filled('q')) {
             $query->where(function ($builder) use ($request): void {
                 foreach ($this->searchFields as $index => $field) {
@@ -58,7 +61,7 @@ abstract class ManagedResourceController extends Controller
     public function show(int $id)
     {
         $item = ($this->modelClass)::query()->findOrFail($id);
-        foreach (['enrollments.student', 'enrollments.attendanceRecords.trainingSession', 'enrollments.payments', 'payments', 'sessions.trainingGroup.course', 'sessions.classroom', 'sessions.trainer', 'trainingGroups.course', 'trainingGroups.trainer', 'trainingGroups.sessions.classroom', 'trainingGroups.enrollments.student'] as $relation) {
+        foreach (['course', 'trainer', 'enrollments.student', 'enrollments.attendanceRecords.trainingSession', 'enrollments.payments', 'payments', 'sessions.trainingGroup.course', 'sessions.classroom', 'sessions.trainer', 'trainingGroups.course', 'trainingGroups.trainer', 'trainingGroups.sessions.classroom', 'trainingGroups.enrollments.student'] as $relation) {
             if (method_exists($item, explode('.', $relation)[0])) {
                 $item->loadMissing($relation);
             }
