@@ -18,17 +18,17 @@ class AttendanceService
             $session = TrainingSession::query()->lockForUpdate()->findOrFail($sessionId);
             $group = TrainingGroup::query()->lockForUpdate()->findOrFail($session->training_group_id);
             if ($session->status === 'cancelled') {
-                throw new BusinessRuleViolation('Attendance cannot be recorded for a cancelled session.');
+                throw new BusinessRuleViolation('La présence ne peut pas être enregistrée pour une séance annulée.');
             }
             $ids = array_map('intval', array_keys($records));
             $enrollments = Enrollment::query()->where('training_group_id', $group->id)->whereIn('id', $ids)
                 ->lockForUpdate()->get()->keyBy('id');
             if ($enrollments->count() !== count(array_unique($ids))) {
-                throw new BusinessRuleViolation('Every attendance entry must belong to an enrollment in this group.');
+                throw new BusinessRuleViolation('Chaque relevé de présence doit correspondre à une inscription de ce groupe.');
             }
             foreach ($records as $id => $record) {
                 if (! in_array($record['status'] ?? '', ['present', 'absent', 'late'], true)) {
-                    throw new BusinessRuleViolation('Attendance status must be present, absent, or late.');
+                    throw new BusinessRuleViolation('Le statut de présence doit être présent, absent ou en retard.');
                 }
                 AttendanceRecord::query()->updateOrCreate(
                     ['training_session_id' => $session->id, 'enrollment_id' => (int) $id],
@@ -47,10 +47,10 @@ class AttendanceService
             $enrollment = Enrollment::query()->lockForUpdate()->findOrFail($enrollmentId);
 
             if ($session->status === 'cancelled' || $enrollment->training_group_id !== $group->id) {
-                throw new BusinessRuleViolation('Attendance must belong to an enrollment in a non-cancelled session’s group.');
+                throw new BusinessRuleViolation('La présence doit correspondre à une inscription du groupe d’une séance non annulée.');
             }
             if (! in_array($status, ['present', 'absent', 'late'], true)) {
-                throw new BusinessRuleViolation('Attendance status must be present, absent, or late.');
+                throw new BusinessRuleViolation('Le statut de présence doit être présent, absent ou en retard.');
             }
 
             return AttendanceRecord::query()->create([

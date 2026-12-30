@@ -18,7 +18,7 @@ class StudentPaymentService
             $enrollment = Enrollment::query()->lockForUpdate()->findOrFail((int) $attributes['enrollment_id']);
             $amount = Money::cents((string) $attributes['amount']);
             if ($amount < 1) {
-                throw new BusinessRuleViolation('Payment amount must be positive.');
+                throw new BusinessRuleViolation('Le montant du paiement doit être positif.');
             }
 
             $paid = Payment::query()->where('enrollment_id', $enrollment->id)->get(['amount'])
@@ -28,7 +28,7 @@ class StudentPaymentService
             $outstanding = Money::cents($enrollment->agreed_price) - $paid + $reversed;
 
             if ($amount > $outstanding) {
-                throw new BusinessRuleViolation('Payment cannot exceed the enrollment outstanding balance.');
+                throw new BusinessRuleViolation('Le paiement ne peut pas dépasser le solde restant de l’inscription.');
             }
 
             return Payment::query()->create([
@@ -54,13 +54,13 @@ class StudentPaymentService
             $amountCents = Money::cents($amount);
 
             if ($amountCents < 1) {
-                throw new BusinessRuleViolation('Reversal amount must be positive.');
+                throw new BusinessRuleViolation('Le montant du remboursement doit être positif.');
             }
 
             $reversed = PaymentReversal::query()->where('payment_id', $paymentId)->lockForUpdate()->get(['amount'])
                 ->sum(fn (PaymentReversal $reversal): int => Money::cents($reversal->amount));
             if ($reversed + $amountCents > Money::cents($payment->amount)) {
-                throw new BusinessRuleViolation('Cumulative reversals cannot exceed the original payment.');
+                throw new BusinessRuleViolation('Le total des remboursements ne peut pas dépasser le paiement initial.');
             }
 
             return PaymentReversal::query()->create([

@@ -7,7 +7,7 @@
         {{ $label }}
         @if ($required)
             <span class="text-rose-600" aria-hidden="true">*</span>
-            <span class="sr-only">Required</span>
+            <span class="sr-only">Obligatoire</span>
         @endif
     </label>
     <input

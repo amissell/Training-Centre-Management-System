@@ -1,4 +1,4 @@
-@props(['name', 'label', 'options', 'value' => null, 'placeholder' => 'Choose an option', 'required' => false, 'id' => null])
+@props(['name', 'label', 'options', 'value' => null, 'placeholder' => 'Choisir une option', 'required' => false, 'id' => null])
 
 @php($fieldId = $id ?? $name)
 
@@ -7,7 +7,7 @@
         {{ $label }}
         @if ($required)
             <span class="text-rose-600" aria-hidden="true">*</span>
-            <span class="sr-only">Required</span>
+            <span class="sr-only">Obligatoire</span>
         @endif
     </label>
     <select

@@ -13,9 +13,9 @@ class CourseController extends ManagedResourceController
 
     protected string $resource = 'courses';
 
-    protected string $title = 'Courses';
+    protected string $title = 'Formations';
 
-    protected array $fields = ['name' => 'Course name', 'description' => 'Description', 'duration_hours' => 'Duration (hours)', 'default_price' => 'Price (MAD)'];
+    protected array $fields = ['name' => 'Nom de la formation', 'description' => 'Description', 'duration_hours' => 'Durée (heures)', 'default_price' => 'Prix (MAD)'];
 
     protected array $searchFields = ['name', 'description'];
 

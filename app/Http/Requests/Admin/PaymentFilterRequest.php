@@ -27,7 +27,7 @@ class PaymentFilterRequest extends AdminFormRequest
             }
 
             if ($this->filled('from') && $this->filled('to') && $this->date('to')?->lt($this->date('from'))) {
-                $validator->errors()->add('to', 'The end date must be on or after the start date.');
+                $validator->errors()->add('to', 'La date de fin doit être égale ou postérieure à la date de début.');
             }
         }];
     }

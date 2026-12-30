@@ -44,7 +44,7 @@ class SettingsController extends Controller
         $user->save();
         $audit->record($user, 'admin.profile.updated', $user, $changed, $request);
 
-        return back()->with('status', 'Administrator profile updated.');
+        return back()->with('status', 'Profil administrateur mis à jour.');
     }
 
     public function updateCentre(CentreSettingsRequest $request, AuditLogger $audit): RedirectResponse
@@ -59,6 +59,6 @@ class SettingsController extends Controller
         $preferences->save();
         $audit->record($request->user(), 'centre.settings.updated', $centre, ['name', 'address', 'phone', 'email', 'currency_code', 'report_default_months'], $request);
 
-        return back()->with('status', 'Centre settings saved.');
+        return back()->with('status', 'Paramètres du centre enregistrés.');
     }
 }

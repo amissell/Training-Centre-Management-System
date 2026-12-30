@@ -57,15 +57,15 @@ class ReportService
     {
         return match ($report) {
             'registrations' => [
-                'title' => 'Student registrations',
-                'columns' => ['Student', 'Email', 'Phone', 'Status', 'Registered at'],
+                'title' => 'Inscriptions des étudiants',
+                'columns' => ['Étudiant', 'E-mail', 'Téléphone', 'Statut', 'Date d’inscription'],
                 'query' => DB::table('students')->whereBetween('created_at', [$from->startOfDay(), $to->endOfDay()])
                     ->selectRaw("id, CONCAT(first_name, ' ', last_name) AS student, email, phone, status, created_at AS registered_at")
                     ->orderBy('id'),
             ],
             'enrollments' => [
-                'title' => 'Course enrollments',
-                'columns' => ['Student', 'Email', 'Course', 'Group', 'Status', 'Agreed price', 'Currency', 'Enrolled at'],
+                'title' => 'Inscriptions aux formations',
+                'columns' => ['Étudiant', 'E-mail', 'Formation', 'Groupe', 'Statut', 'Prix convenu', 'Devise', 'Date d’inscription'],
                 'query' => DB::table('enrollments as e')
                     ->join('students as s', 's.id', '=', 'e.student_id')
                     ->join('training_groups as g', 'g.id', '=', 'e.training_group_id')
@@ -75,18 +75,18 @@ class ReportService
                     ->orderBy('e.id'),
             ],
             'revenue' => [
-                'title' => 'Monthly net revenue',
-                'columns' => ['Month', 'Gross receipts (MAD)', 'Reversals (MAD)', 'Net revenue (MAD)'],
+                'title' => 'Revenu net mensuel',
+                'columns' => ['Mois', 'Encaissements bruts (MAD)', 'Remboursements (MAD)', 'Revenu net (MAD)'],
                 'query' => $this->monthlyRevenue($from, $to),
             ],
             'outstanding' => [
-                'title' => 'Outstanding balances',
-                'columns' => ['Student', 'Course', 'Group', 'Agreed price', 'Payments', 'Reversals', 'Outstanding balance', 'Currency'],
+                'title' => 'Soldes restants',
+                'columns' => ['Étudiant', 'Formation', 'Groupe', 'Prix convenu', 'Paiements', 'Remboursements', 'Solde restant', 'Devise'],
                 'query' => $this->outstandingBalances(),
             ],
             'attendance' => [
-                'title' => 'Attendance report',
-                'columns' => ['Session starts', 'Student', 'Course', 'Group', 'Status'],
+                'title' => 'Rapport des présences',
+                'columns' => ['Début de la séance', 'Étudiant', 'Formation', 'Groupe', 'Statut'],
                 'query' => DB::table('attendance_records as a')
                     ->join('training_sessions as s', 's.id', '=', 'a.training_session_id')
                     ->join('enrollments as e', 'e.id', '=', 'a.enrollment_id')
@@ -98,8 +98,8 @@ class ReportService
                     ->orderBy('a.id'),
             ],
             'trainers' => [
-                'title' => 'Trainer activity',
-                'columns' => ['Trainer', 'Specialty', 'Sessions', 'Completed sessions', 'Actual training minutes'],
+                'title' => 'Activité des formateurs',
+                'columns' => ['Formateur', 'Spécialité', 'Séances', 'Séances terminées', 'Minutes de formation réelles'],
                 'query' => DB::table('trainers as t')
                     ->leftJoin('training_sessions as s', function ($join) use ($from, $to): void {
                         $join->on('s.trainer_id', '=', 't.id')->whereBetween('s.starts_at', [$from->startOfDay(), $to->endOfDay()]);
@@ -129,7 +129,7 @@ class ReportService
             $grossCents = Money::aggregateCents((string) ($gross->get($key) ?? '0.00'));
             $reversalCents = Money::aggregateCents((string) ($reversals->get($key) ?? '0.00'));
             $rows->push((object) [
-                'month' => $month->format('M Y'),
+                'month' => $month->locale(app()->getLocale())->translatedFormat('M Y'),
                 'gross' => Money::decimalFromCents($grossCents),
                 'reversals' => Money::decimalFromCents($reversalCents),
                 'net' => Money::decimalFromCents(Money::subtractCents($grossCents, $reversalCents)),

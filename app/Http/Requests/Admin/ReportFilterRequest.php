@@ -30,9 +30,9 @@ class ReportFilterRequest extends AdminFormRequest
             $from ??= $today->copy()->subMonths(11)->startOfMonth();
             $to ??= $today->copy()->endOfMonth();
             if ($from && $to && $to->lt($from)) {
-                $validator->errors()->add('to', 'The end date must be on or after the start date.');
+                $validator->errors()->add('to', 'La date de fin doit être égale ou postérieure à la date de début.');
             } elseif ($from && $to && $from->diffInDays($to) > 365) {
-                $validator->errors()->add('to', 'Choose a reporting period of one year or less.');
+                $validator->errors()->add('to', 'Choisissez une période de rapport d’un an maximum.');
             }
         }];
     }

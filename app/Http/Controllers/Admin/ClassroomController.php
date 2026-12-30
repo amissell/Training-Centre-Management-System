@@ -13,9 +13,9 @@ class ClassroomController extends ManagedResourceController
 
     protected string $resource = 'classrooms';
 
-    protected string $title = 'Classrooms';
+    protected string $title = 'Salles de formation';
 
-    protected array $fields = ['name' => 'Room name', 'code' => 'Room code', 'capacity' => 'Capacity', 'status' => 'Status'];
+    protected array $fields = ['name' => 'Nom de la salle', 'code' => 'Code de la salle', 'capacity' => 'Capacité', 'status' => 'Statut'];
 
     protected array $searchFields = ['name', 'code'];
 

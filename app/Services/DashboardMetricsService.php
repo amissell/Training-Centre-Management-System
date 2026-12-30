@@ -121,7 +121,7 @@ class DashboardMetricsService
         $lastMonth = $to->startOfMonth();
 
         while ($month->lessThanOrEqualTo($lastMonth)) {
-            $months[$month->format('Y-m')] = ['label' => $month->format('M Y')];
+            $months[$month->format('Y-m')] = ['label' => $month->locale(app()->getLocale())->translatedFormat('M Y')];
             $month = $month->addMonth();
         }
 

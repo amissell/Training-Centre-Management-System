@@ -30,7 +30,7 @@ class TrainingGroupRequest extends AdminFormRequest
         return [function (Validator $validator): void {
             if (! $validator->errors()->hasAny(['start_date', 'end_date'])) {
                 if ($this->date('end_date')?->lt($this->date('start_date'))) {
-                    $validator->errors()->add('end_date', 'The end date must be on or after the start date.');
+                    $validator->errors()->add('end_date', 'La date de fin doit être égale ou postérieure à la date de début.');
                 }
             }
         }];

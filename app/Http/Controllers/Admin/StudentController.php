@@ -13,9 +13,9 @@ class StudentController extends ManagedResourceController
 
     protected string $resource = 'students';
 
-    protected string $title = 'Students';
+    protected string $title = 'Étudiants';
 
-    protected array $fields = ['first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone', 'date_of_birth' => 'Date of birth', 'address' => 'Address', 'emergency_contact_name' => 'Emergency contact', 'emergency_contact_phone' => 'Emergency phone', 'notes' => 'Notes'];
+    protected array $fields = ['first_name' => 'Prénom', 'last_name' => 'Nom', 'email' => 'E-mail', 'phone' => 'Téléphone', 'date_of_birth' => 'Date de naissance', 'address' => 'Adresse', 'emergency_contact_name' => 'Contact d’urgence', 'emergency_contact_phone' => 'Téléphone d’urgence', 'notes' => 'Notes'];
 
     protected array $searchFields = ['first_name', 'last_name', 'email', 'phone'];
 

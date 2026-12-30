@@ -18,10 +18,10 @@ class EnrollmentService
             $group = TrainingGroup::query()->lockForUpdate()->with('course')->findOrFail($groupId);
             $student = Student::query()->lockForUpdate()->findOrFail($studentId);
             if ($student->status !== 'active') {
-                throw new BusinessRuleViolation('Only active students can be enrolled.');
+                throw new BusinessRuleViolation('Seuls les étudiants actifs peuvent être inscrits.');
             }
             if (! in_array($group->status, ['planned', 'active'], true) || $group->course->status !== 'active') {
-                throw new BusinessRuleViolation('Enrollments require an open group and active course.');
+                throw new BusinessRuleViolation('L’inscription exige un groupe ouvert et une formation active.');
             }
             $this->assertCanReserveSeat($group, $status);
 
@@ -46,7 +46,7 @@ class EnrollmentService
             if (in_array($status, self::CAPACITY_STATUSES, true)) {
                 $student = Student::query()->lockForUpdate()->findOrFail($enrollment->student_id);
                 if ($student->status !== 'active' || ! in_array($group->status, ['planned', 'active'], true)) {
-                    throw new BusinessRuleViolation('Only active students can reserve a seat in an open group.');
+                    throw new BusinessRuleViolation('Seuls les étudiants actifs peuvent réserver une place dans un groupe ouvert.');
                 }
             }
 
@@ -71,7 +71,7 @@ class EnrollmentService
             ->whereIn('status', self::CAPACITY_STATUSES)->lockForUpdate()->count();
 
         if ($count >= $group->capacity) {
-            throw new BusinessRuleViolation('Training group capacity has been reached.');
+            throw new BusinessRuleViolation('La capacité du groupe de formation est atteinte.');
         }
 
         $invalidRoom = DB::table('training_sessions as sessions')
@@ -82,7 +82,7 @@ class EnrollmentService
             ->exists();
 
         if ($invalidRoom) {
-            throw new BusinessRuleViolation('Enrollment would exceed a scheduled classroom capacity.');
+            throw new BusinessRuleViolation('Cette inscription dépasserait la capacité de la salle prévue.');
         }
     }
 }

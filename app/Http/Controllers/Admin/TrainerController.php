@@ -13,9 +13,9 @@ class TrainerController extends ManagedResourceController
 
     protected string $resource = 'trainers';
 
-    protected string $title = 'Trainers';
+    protected string $title = 'Formateurs';
 
-    protected array $fields = ['first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone', 'specialty' => 'Specialty', 'biography' => 'Biography'];
+    protected array $fields = ['first_name' => 'Prénom', 'last_name' => 'Nom', 'email' => 'E-mail', 'phone' => 'Téléphone', 'specialty' => 'Spécialité', 'biography' => 'Biographie'];
 
     protected array $searchFields = ['first_name', 'last_name', 'email', 'specialty'];
 

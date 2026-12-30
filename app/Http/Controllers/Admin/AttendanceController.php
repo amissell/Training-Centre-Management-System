@@ -31,6 +31,6 @@ class AttendanceController extends Controller
         $service->saveForSession($session, $r->validated('records'), $r->user()->id);
         $audit->record($r->user(), 'attendance.updated', TrainingSession::query()->findOrFail($session), ['attendance_records'], $r);
 
-        return back()->with('status', 'Attendance saved.');
+        return back()->with('status', 'Présences enregistrées.');
     }
 }

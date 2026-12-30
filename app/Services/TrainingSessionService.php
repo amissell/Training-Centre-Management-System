@@ -20,7 +20,7 @@ class TrainingSessionService
             $trainerId = (int) ($attributes['trainer_id'] ?? $group->trainer_id);
 
             if ($trainerId !== (int) $group->trainer_id) {
-                throw new BusinessRuleViolation('A session must use its training group’s assigned trainer.');
+                throw new BusinessRuleViolation('Une séance doit utiliser le formateur affecté à son groupe.');
             }
 
             Trainer::query()->lockForUpdate()->findOrFail($trainerId);
@@ -53,10 +53,10 @@ class TrainingSessionService
             $classroomId = (int) ($attributes['classroom_id'] ?? $initial->classroom_id);
 
             if (isset($attributes['training_group_id']) && (int) $attributes['training_group_id'] !== (int) $initial->training_group_id) {
-                throw new BusinessRuleViolation('A session cannot be moved to a different training group.');
+                throw new BusinessRuleViolation('Une séance ne peut pas être déplacée vers un autre groupe.');
             }
             if ($trainerId !== (int) $group->trainer_id) {
-                throw new BusinessRuleViolation('A session must use its training group’s assigned trainer.');
+                throw new BusinessRuleViolation('Une séance doit utiliser le formateur affecté à son groupe.');
             }
 
             Trainer::query()->lockForUpdate()->findOrFail($trainerId);
@@ -65,12 +65,12 @@ class TrainingSessionService
             $session = TrainingSession::query()->lockForUpdate()->findOrFail($sessionId);
 
             if ((int) $session->classroom_id !== (int) $initial->classroom_id) {
-                throw new BusinessRuleViolation('Session changed concurrently; reload it and retry.');
+                throw new BusinessRuleViolation('La séance a été modifiée entre-temps. Rechargez la page et réessayez.');
             }
 
             $classroom = $rooms->get($classroomId);
             if (! $classroom) {
-                throw new BusinessRuleViolation('Classroom does not exist.');
+                throw new BusinessRuleViolation('La salle sélectionnée n’existe pas.');
             }
 
             $start = $this->localDateTime($attributes['starts_at'] ?? $session->starts_at);
@@ -81,13 +81,13 @@ class TrainingSessionService
             $this->assertNoConflicts($trainerId, $classroom->id, $start, $end, $sessionId, $status);
 
             if ($session->status === 'completed') {
-                throw new BusinessRuleViolation('Completed sessions cannot be edited.');
+                throw new BusinessRuleViolation('Une séance terminée ne peut pas être modifiée.');
             }
             if ($status === 'completed') {
-                throw new BusinessRuleViolation('Use the completion operation to record actual session minutes.');
+                throw new BusinessRuleViolation('Utilisez l’action de fin de séance pour enregistrer la durée réelle.');
             }
             if (! in_array($status, ['scheduled', 'cancelled'], true)) {
-                throw new BusinessRuleViolation('Session status is invalid.');
+                throw new BusinessRuleViolation('Le statut de la séance est invalide.');
             }
 
             $session->fill([
@@ -113,10 +113,10 @@ class TrainingSessionService
             $session = TrainingSession::query()->lockForUpdate()->findOrFail($sessionId);
 
             if ($session->status === 'cancelled' || $session->status === 'completed') {
-                throw new BusinessRuleViolation('Only scheduled sessions can be completed.');
+                throw new BusinessRuleViolation('Seules les séances planifiées peuvent être terminées.');
             }
             if ($actualMinutes < 1 || $actualMinutes > 65535) {
-                throw new BusinessRuleViolation('Actual session minutes must be between 1 and 65535.');
+                throw new BusinessRuleViolation('La durée réelle doit être comprise entre 1 et 65 535 minutes.');
             }
 
             $session->actual_minutes = $actualMinutes;
@@ -135,12 +135,12 @@ class TrainingSessionService
     private function assertValidSessionWindow(TrainingGroup $group, CarbonImmutable $start, CarbonImmutable $end): void
     {
         if ($end->lessThanOrEqualTo($start)) {
-            throw new BusinessRuleViolation('Session end must be after its start.');
+            throw new BusinessRuleViolation('L’heure de fin doit être postérieure à l’heure de début.');
         }
 
         if ($start->toDateString() < $group->start_date->toDateString()
             || $end->toDateString() > $group->end_date->toDateString()) {
-            throw new BusinessRuleViolation('Session must fall within its training group dates.');
+            throw new BusinessRuleViolation('La séance doit se dérouler pendant les dates du groupe de formation.');
         }
     }
 
@@ -150,10 +150,10 @@ class TrainingSessionService
             ->whereIn('status', ['pending', 'active'])->lockForUpdate()->count();
 
         if ($students > $group->capacity) {
-            throw new BusinessRuleViolation('Group enrollment exceeds the training group capacity.');
+            throw new BusinessRuleViolation('Le nombre d’inscriptions dépasse la capacité du groupe de formation.');
         }
         if ($students > $classroom->capacity) {
-            throw new BusinessRuleViolation('Group enrollment exceeds the classroom capacity.');
+            throw new BusinessRuleViolation('Le nombre d’inscriptions dépasse la capacité de la salle.');
         }
     }
 
@@ -173,7 +173,7 @@ class TrainingSessionService
             ->lockForUpdate()->exists();
 
         if ($conflict) {
-            throw new BusinessRuleViolation('Trainer or classroom already has an overlapping session.');
+            throw new BusinessRuleViolation('Le formateur ou la salle a déjà une séance à cet horaire.');
         }
     }
 

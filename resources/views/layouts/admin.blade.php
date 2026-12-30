@@ -1,37 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0b1324">
-    <title>@yield('title', 'Dashboard') · TCMS</title>
+    <title>@yield('title', 'Tableau de bord') · TCMS</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
-    <a href="#main-content" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+    <a href="#main-content" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
 
     @php
         $navigationSections = [
-            ['label' => 'Workspace', 'items' => [
-                ['label' => 'Dashboard', 'route' => 'admin.dashboard'],
+            ['label' => 'Espace de travail', 'items' => [
+                ['label' => 'Tableau de bord', 'route' => 'admin.dashboard'],
             ]],
-            ['label' => 'Management', 'items' => [
-                ['label' => 'Students', 'route' => 'admin.students.index'],
-                ['label' => 'Trainers', 'route' => 'admin.trainers.index'],
-                ['label' => 'Courses', 'route' => 'admin.courses.index'],
-                ['label' => 'Training groups', 'route' => 'admin.training-groups.index'],
-                ['label' => 'Enrollments', 'route' => 'admin.enrollments.index'],
-                ['label' => 'Classrooms', 'route' => 'admin.classrooms.index'],
+            ['label' => 'Gestion', 'items' => [
+                ['label' => 'Étudiants', 'route' => 'admin.students.index'],
+                ['label' => 'Formateurs', 'route' => 'admin.trainers.index'],
+                ['label' => 'Formations', 'route' => 'admin.courses.index'],
+                ['label' => 'Groupes de formation', 'route' => 'admin.training-groups.index'],
+                ['label' => 'Inscriptions', 'route' => 'admin.enrollments.index'],
+                ['label' => 'Salles de formation', 'route' => 'admin.classrooms.index'],
             ]],
-            ['label' => 'Operations', 'items' => [
-                ['label' => 'Schedules', 'route' => 'admin.schedules.index'],
-                ['label' => 'Attendance', 'route' => 'admin.attendance.index'],
+            ['label' => 'Opérations', 'items' => [
+                ['label' => 'Planning', 'route' => 'admin.schedules.index'],
+                ['label' => 'Présences', 'route' => 'admin.attendance.index'],
             ]],
-            ['label' => 'Finance & insights', 'items' => [
-                ['label' => 'Payments', 'route' => 'admin.payments.index'],
-                ['label' => 'Reports', 'route' => 'admin.reports.index'],
-                ['label' => 'Settings', 'route' => 'admin.settings.index'],
+            ['label' => 'Finances et indicateurs', 'items' => [
+                ['label' => 'Paiements', 'route' => 'admin.payments.index'],
+                ['label' => 'Rapports', 'route' => 'admin.reports.index'],
+                ['label' => 'Paramètres', 'route' => 'admin.settings.index'],
             ]],
         ];
         $administratorName = auth()->user()->name;
@@ -48,14 +48,14 @@
             <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500 text-xs font-black tracking-tight text-white shadow-lg shadow-indigo-950/40">TC</span>
             <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-semibold tracking-tight">{{ $centreName }}</p>
-                <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Management system</p>
+                <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Système de gestion</p>
             </div>
-            <button class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 lg:hidden" type="button" aria-label="Close navigation" data-sidebar-close>
+            <button class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 lg:hidden" type="button" aria-label="Fermer la navigation" data-sidebar-close>
                 <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
             </button>
         </div>
 
-        <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-6" aria-label="Admin navigation">
+        <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-6" aria-label="Navigation administration">
             @foreach ($navigationSections as $section)
                 <div>
                     <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{{ $section['label'] }}</p>
@@ -73,9 +73,9 @@
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-200">{{ $administratorInitials ?: 'AD' }}</span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-xs font-semibold text-slate-200">{{ $administratorName }}</p>
-                    <p class="mt-0.5 text-[10px] text-slate-500">Administrator</p>
+                    <p class="mt-0.5 text-[10px] text-slate-500">Administrateur</p>
                 </div>
-                <span class="h-2 w-2 rounded-full bg-emerald-400" aria-label="Account active"></span>
+                <span class="h-2 w-2 rounded-full bg-emerald-400" aria-label="Compte actif"></span>
             </div>
             <p class="px-3 pt-4 text-[10px] text-slate-600">TCMS <span aria-hidden="true">·</span> {{ now()->format('Y') }}</p>
         </div>
@@ -84,24 +84,24 @@
     <div class="min-h-screen lg:pl-[17rem]">
         <header class="sticky top-0 z-20 flex min-h-[4.5rem] items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
             <div class="flex min-w-0 items-center gap-3">
-                <button class="-ml-2 rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar" data-sidebar-toggle>
+                <button class="-ml-2 rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden" type="button" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="admin-sidebar" data-sidebar-toggle>
                     <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">TCMS <span aria-hidden="true">/</span> Admin</p>
-                    <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:mt-0.5 sm:text-lg">@yield('heading', 'Dashboard')</h1>
+                    <p class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">TCMS <span aria-hidden="true">/</span> Administrationistration</p>
+                    <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:mt-0.5 sm:text-lg">@yield('heading', 'Tableau de bord')</h1>
                 </div>
             </div>
             <div class="flex shrink-0 items-center gap-2 sm:gap-4">
                 <div class="hidden text-right sm:block">
                     <p class="text-xs font-semibold text-slate-800">{{ $administratorName }}</p>
-                    <p class="text-[10px] text-slate-500">Centre administrator</p>
+                    <p class="text-[10px] text-slate-500">Administrateur du centre</p>
                 </div>
                 <span class="hidden h-9 w-9 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-xs font-bold text-indigo-700 sm:flex" aria-hidden="true">{{ $administratorInitials ?: 'AD' }}</span>
                 <span class="hidden h-7 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
-                    <x-admin.button variant="secondary" size="sm" type="submit" class="min-h-9">Log out</x-admin.button>
+                    <x-admin.button variant="secondary" size="sm" type="submit" class="min-h-9">Déconnexion</x-admin.button>
                 </form>
             </div>
         </header>

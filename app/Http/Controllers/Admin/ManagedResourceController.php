@@ -46,7 +46,7 @@ abstract class ManagedResourceController extends Controller
 
     public function create()
     {
-        return view('admin.managed.form', ['item' => new $this->modelClass, 'title' => 'Create '.$this->title, 'resource' => $this->resource, 'fields' => $this->fields, 'statuses' => $this->statuses, 'options' => $this->options()]);
+        return view('admin.managed.form', ['item' => new $this->modelClass, 'title' => 'Création : '.$this->title, 'resource' => $this->resource, 'fields' => $this->fields, 'statuses' => $this->statuses, 'options' => $this->options()]);
     }
 
     public function store(Request $request)
@@ -55,7 +55,7 @@ abstract class ManagedResourceController extends Controller
         $item = ($this->modelClass)::query()->create($this->prepare($data));
         app(AuditLogger::class)->record($request->user(), $this->resource.'.created', $item, array_keys($data), $request);
 
-        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' created.');
+        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', 'Dossier créé.');
     }
 
     public function show(int $id)
@@ -72,7 +72,7 @@ abstract class ManagedResourceController extends Controller
 
     public function edit(int $id)
     {
-        return view('admin.managed.form', ['item' => ($this->modelClass)::query()->findOrFail($id), 'title' => 'Edit '.$this->title, 'resource' => $this->resource, 'fields' => $this->fields, 'statuses' => $this->statuses, 'options' => $this->options()]);
+        return view('admin.managed.form', ['item' => ($this->modelClass)::query()->findOrFail($id), 'title' => 'Modification : '.$this->title, 'resource' => $this->resource, 'fields' => $this->fields, 'statuses' => $this->statuses, 'options' => $this->options()]);
     }
 
     public function update(Request $request, int $id)
@@ -83,7 +83,7 @@ abstract class ManagedResourceController extends Controller
         $item->save();
         app(AuditLogger::class)->record($request->user(), $this->resource.'.updated', $item, $changedFields, $request);
 
-        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' updated.');
+        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', 'Dossier mis à jour.');
     }
 
     public function archive(Request $request, int $id)
@@ -93,7 +93,7 @@ abstract class ManagedResourceController extends Controller
         $item->save();
         app(AuditLogger::class)->record($request->user(), $this->resource.'.archived', $item, ['status'], $request);
 
-        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', $this->title.' archived.');
+        return redirect()->route('admin.'.$this->resource.'.show', $item)->with('status', 'Dossier archivé.');
     }
 
     protected function prepare(array $data): array

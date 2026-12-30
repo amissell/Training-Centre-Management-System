@@ -17,8 +17,24 @@
         'absent' => 'bg-rose-50 text-rose-700 ring-rose-600/15',
         'unpaid' => 'bg-rose-50 text-rose-700 ring-rose-600/15',
     ];
+    $labels = [
+        'active' => 'Actif',
+        'present' => 'Présent',
+        'paid' => 'Payé',
+        'completed' => 'Terminé',
+        'pending' => 'En attente',
+        'partial' => 'Partiel',
+        'planned' => 'Prévu',
+        'scheduled' => 'Planifié',
+        'late' => 'En retard',
+        'inactive' => 'Inactif',
+        'cancelled' => 'Annulé',
+        'absent' => 'Absent',
+        'unpaid' => 'Impayé',
+        'archived' => 'Archivé',
+    ];
 @endphp
 
 <span {{ $attributes->class(['inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset', $styles[$normalizedStatus] ?? 'bg-slate-100 text-slate-600 ring-slate-500/15']) }}>
-    {{ $slot->isEmpty() ? str_replace('_', ' ', $normalizedStatus) : $slot }}
+    {{ $slot->isEmpty() ? ($labels[$normalizedStatus] ?? str_replace('_', ' ', $normalizedStatus)) : $slot }}
 </span>

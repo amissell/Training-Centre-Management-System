@@ -8,8 +8,8 @@ use App\Http\Requests\Admin\CreateEnrollmentRequest;
 use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\TrainingGroup;
-use App\Services\EnrollmentService;
 use App\Services\AuditLogger;
+use App\Services\EnrollmentService;
 use Illuminate\Http\Request;
 
 class EnrollmentController extends Controller
@@ -31,7 +31,7 @@ class EnrollmentController extends Controller
         $enrollment = $service->enroll((int) $request->student_id, (int) $request->training_group_id, $request->status);
         $audit->record($request->user(), 'enrollment.created', $enrollment, ['student_id', 'training_group_id', 'status', 'agreed_price'], $request);
 
-        return redirect()->route('admin.enrollments.show', $enrollment)->with('status', 'Enrollment registered.');
+        return redirect()->route('admin.enrollments.show', $enrollment)->with('status', 'Inscription enregistrée.');
     }
 
     public function show(int $id)
@@ -46,6 +46,6 @@ class EnrollmentController extends Controller
         $enrollment = $service->changeStatus($id, $request->validated('status'));
         $audit->record($request->user(), 'enrollment.status_changed', $enrollment, ['status'], $request);
 
-        return back()->with('status', 'Enrollment status updated.');
+        return back()->with('status', 'Statut de l’inscription mis à jour.');
     }
 }

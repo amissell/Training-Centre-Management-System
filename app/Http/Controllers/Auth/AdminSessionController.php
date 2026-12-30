@@ -32,7 +32,7 @@ class AdminSessionController extends Controller
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages([
-                'email' => 'Too many login attempts. Please try again in '.RateLimiter::availableIn($key).' seconds.',
+                'email' => 'Trop de tentatives de connexion. Réessayez dans '.RateLimiter::availableIn($key).' secondes.',
             ]);
         }
 
@@ -45,7 +45,7 @@ class AdminSessionController extends Controller
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
-                'email' => 'The provided credentials could not be verified.',
+                'email' => 'Les identifiants fournis n’ont pas pu être vérifiés.',
             ]);
         }
 

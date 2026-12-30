@@ -17,7 +17,7 @@ class TrainingGroupService
             $course = Course::query()->lockForUpdate()->findOrFail((int) $attributes['course_id']);
             $trainer = Trainer::query()->lockForUpdate()->findOrFail((int) $attributes['trainer_id']);
             if ($course->status !== 'active' || $trainer->status !== 'active') {
-                throw new BusinessRuleViolation('Training groups require an active course and trainer.');
+                throw new BusinessRuleViolation('Un groupe de formation doit avoir une formation active et un formateur actif.');
             }
 
             return TrainingGroup::query()->create($attributes);
@@ -31,18 +31,18 @@ class TrainingGroupService
             $course = Course::query()->lockForUpdate()->findOrFail((int) $attributes['course_id']);
             $trainer = Trainer::query()->lockForUpdate()->findOrFail((int) $attributes['trainer_id']);
             if ($course->status !== 'active' || $trainer->status !== 'active') {
-                throw new BusinessRuleViolation('Training groups require an active course and trainer.');
+                throw new BusinessRuleViolation('Un groupe de formation doit avoir une formation active et un formateur actif.');
             }
             $reservations = Enrollment::query()->where('training_group_id', $groupId)
                 ->whereIn('status', ['pending', 'active'])->lockForUpdate()->count();
             if ((int) $attributes['capacity'] < $reservations) {
-                throw new BusinessRuleViolation('Capacity cannot be less than the current pending and active enrollment count.');
+                throw new BusinessRuleViolation('La capacité ne peut pas être inférieure au nombre d’inscriptions en attente et actives.');
             }
             $outsideSessions = $group->sessions()->where('status', '<>', 'cancelled')
                 ->where(fn ($query) => $query->whereDate('starts_at', '<', $attributes['start_date'])
                     ->orWhereDate('ends_at', '>', $attributes['end_date']))->exists();
             if ($outsideSessions) {
-                throw new BusinessRuleViolation('Group dates must contain all scheduled sessions.');
+                throw new BusinessRuleViolation('Les dates du groupe doivent inclure toutes les séances planifiées.');
             }
             $group->fill($attributes)->save();
 
@@ -58,7 +58,7 @@ class TrainingGroupService
                 ->whereIn('status', ['pending', 'active'])->lockForUpdate()->count();
 
             if ($capacity < 1 || $capacity < $reservations) {
-                throw new BusinessRuleViolation('Capacity cannot be less than the current pending and active enrollment count.');
+                throw new BusinessRuleViolation('La capacité ne peut pas être inférieure au nombre d’inscriptions en attente et actives.');
             }
 
             $group->capacity = $capacity;

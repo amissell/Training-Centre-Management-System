@@ -27,7 +27,7 @@ class TrainingSessionRequest extends AdminFormRequest
             }
 
             if ($this->date('ends_at')?->lte($this->date('starts_at'))) {
-                $validator->errors()->add('ends_at', 'The end time must be after the start time.');
+                $validator->errors()->add('ends_at', 'L’heure de fin doit être postérieure à l’heure de début.');
             }
         }];
     }

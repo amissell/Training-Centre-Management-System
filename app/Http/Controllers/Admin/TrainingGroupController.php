@@ -6,6 +6,7 @@ use App\Http\Requests\Admin\TrainingGroupRequest;
 use App\Models\Course;
 use App\Models\Trainer;
 use App\Models\TrainingGroup;
+use App\Services\AuditLogger;
 use App\Services\TrainingGroupService;
 use Illuminate\Http\Request;
 
@@ -17,9 +18,9 @@ class TrainingGroupController extends ManagedResourceController
 
     protected string $resource = 'training-groups';
 
-    protected string $title = 'Training groups';
+    protected string $title = 'Groupes de formation';
 
-    protected array $fields = ['code' => 'Group code', 'course_id' => 'Course', 'trainer_id' => 'Trainer', 'capacity' => 'Capacity', 'start_date' => 'Start date', 'end_date' => 'End date', 'status' => 'Status'];
+    protected array $fields = ['code' => 'Code du groupe', 'course_id' => 'Formation', 'trainer_id' => 'Formateur', 'capacity' => 'Capacité', 'start_date' => 'Date de début', 'end_date' => 'Date de fin', 'status' => 'Statut'];
 
     protected array $searchFields = ['code'];
 
@@ -34,17 +35,17 @@ class TrainingGroupController extends ManagedResourceController
     {
         $data = app(TrainingGroupRequest::class)->validated();
         $group = app(TrainingGroupService::class)->create($data);
-        app(\App\Services\AuditLogger::class)->record($request->user(), 'training-groups.created', $group, array_keys($data), $request);
+        app(AuditLogger::class)->record($request->user(), 'training-groups.created', $group, array_keys($data), $request);
 
-        return redirect()->route('admin.training-groups.show', $group)->with('status', 'Training group created.');
+        return redirect()->route('admin.training-groups.show', $group)->with('status', 'Groupe de formation créé.');
     }
 
     public function update(Request $request, int $id)
     {
         $data = app(TrainingGroupRequest::class)->validated();
         $group = app(TrainingGroupService::class)->update($id, $data);
-        app(\App\Services\AuditLogger::class)->record($request->user(), 'training-groups.updated', $group, array_keys($data), $request);
+        app(AuditLogger::class)->record($request->user(), 'training-groups.updated', $group, array_keys($data), $request);
 
-        return redirect()->route('admin.training-groups.show', $group)->with('status', 'Training group updated.');
+        return redirect()->route('admin.training-groups.show', $group)->with('status', 'Groupe de formation mis à jour.');
     }
 }
