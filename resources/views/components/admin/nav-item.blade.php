@@ -9,12 +9,12 @@
 @endphp
 
 @if ($available)
-    <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif {{ $attributes->class([
+    <a href="{{ route($route) }}" style="{{ $active ? 'background-color: rgba(117, 148, 203, 0.22); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(169, 190, 227, 0.2)' : 'color: #dbeafe' }}" @if ($active) aria-current="page" @endif {{ $attributes->class([
         'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition',
-        'bg-white/10 text-white ring-1 ring-inset ring-white/10' => $active,
-        'text-slate-400 hover:bg-white/5 hover:text-slate-100' => ! $active,
+        'bg-brand-500/20 text-white ring-1 ring-inset ring-brand-300/20' => $active,
+        'text-slate-300 hover:bg-white/5 hover:text-white' => ! $active,
     ]) }}>
-        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-[10px] font-bold uppercase tracking-wide text-slate-300 group-hover:bg-white/10" aria-hidden="true">{{ mb_substr($label, 0, 1) }}</span>
+        <span @class(['flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold uppercase tracking-wide', 'bg-brand-400/20 text-brand-100' => $active, 'bg-white/5 text-slate-300 group-hover:bg-white/10' => ! $active]) aria-hidden="true">{{ mb_substr($label, 0, 1) }}</span>
         <span class="min-w-0 flex-1 truncate">{{ $label }}</span>
     </a>
 @else

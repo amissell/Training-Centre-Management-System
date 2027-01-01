@@ -6,4 +6,15 @@
 @theme {
     --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-50: #f3f6fc;
+    --color-brand-100: #e7edf8;
+    --color-brand-200: #cddaf0;
+    --color-brand-300: #a9bee3;
+    --color-brand-400: #7594cb;
+    --color-brand-500: #3f6eb3;
+    --color-brand-600: #184d9b;
+    --color-brand-700: #164589;
+    --color-brand-800: #153a72;
+    --color-brand-900: #12315f;
+    --color-brand-950: #0d2345;
 }

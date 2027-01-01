@@ -68,8 +68,8 @@ if (sidebar && backdrop && toggle && closeButton) {
     setOpen(false);
 }
 
-const numberFormat = new Intl.NumberFormat('en-MA', { maximumFractionDigits: 0 });
-const moneyFormat = new Intl.NumberFormat('en-MA', {
+const numberFormat = new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 0 });
+const moneyFormat = new Intl.NumberFormat('fr-MA', {
     style: 'currency',
     currency: 'MAD',
     maximumFractionDigits: 2,
@@ -94,10 +94,10 @@ const renderChart = (canvas, Chart) => {
             labels,
             datasets: [{
                 data: values,
-                borderColor: isDoughnut ? undefined : '#4f46e5',
+                borderColor: isDoughnut ? undefined : '#184d9b',
                 backgroundColor: isDoughnut
                     ? chartPalettes[canvas.dataset.chartPalette] ?? chartPalettes.attendance
-                    : type === 'bar' ? '#6366f1' : 'rgba(79, 70, 229, 0.12)',
+                    : type === 'bar' ? '#7594cb' : 'rgba(24, 77, 155, 0.12)',
                 borderWidth: isDoughnut ? 0 : 2,
                 borderRadius: type === 'bar' ? 6 : 0,
                 borderSkipped: false,
@@ -105,7 +105,7 @@ const renderChart = (canvas, Chart) => {
                 tension: 0.35,
                 pointRadius: type === 'line' ? 3 : 0,
                 pointHoverRadius: 5,
-                pointBackgroundColor: '#4f46e5',
+                pointBackgroundColor: '#184d9b',
                 hoverOffset: isDoughnut ? 5 : 0,
             }],
         },

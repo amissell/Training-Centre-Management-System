@@ -313,7 +313,7 @@ class DatabaseBusinessRulesTest extends TestCase
         $course = Course::factory()->create(['default_price' => $price]);
         $trainer = Trainer::factory()->create();
         $start = now()->addDays(14)->startOfDay();
-        $group = TrainingGroup::factory()->create([
+        $group = TrainingGro up::factory()->create([
             'course_id' => $course->id, 'trainer_id' => $trainer->id, 'capacity' => $capacity,
             'start_date' => $start->toDateString(), 'end_date' => $start->copy()->addMonths(2)->toDateString(),
         ]);

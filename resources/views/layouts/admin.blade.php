@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0b1324">
+    <meta name="theme-color" content="#0d2345">
     <title>@yield('title', 'Tableau de bord') · TCMS</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen bg-[#f5f7fb] text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-900">
     <a href="#main-content" class="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
 
     @php
@@ -43,22 +43,20 @@
     @endphp
 
     <div id="admin-sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/60 backdrop-blur-sm lg:hidden" data-sidebar-backdrop></div>
-    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[17rem] -translate-x-full flex-col border-r border-white/5 bg-[#0b1324] text-white transition-transform duration-200 lg:translate-x-0" data-sidebar inert aria-hidden="true">
-        <div class="flex h-[4.5rem] items-center gap-3 border-b border-white/10 px-5">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500 text-xs font-black tracking-tight text-white shadow-lg shadow-indigo-950/40">TC</span>
-            <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold tracking-tight">{{ $centreName }}</p>
-                <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Système de gestion</p>
+    <aside id="admin-sidebar" style="background-color: #0d2345" class="fixed inset-y-0 left-0 z-40 flex w-[17rem] -translate-x-full flex-col border-r border-brand-950/10 bg-brand-950 text-white shadow-2xl shadow-brand-950/10 transition-transform duration-200 lg:translate-x-0" data-sidebar inert aria-hidden="true">
+        <div class="relative border-b border-white/10 px-4 py-3">
+            <div class="overflow-hidden rounded-xl bg-white p-2 shadow-sm">
+                <img src="{{ asset('images/must-negoce-academy-logo.jpg') }}" alt="Must Négoce Academy" class="mx-auto h-auto w-full max-w-[10rem]">
             </div>
-            <button class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 lg:hidden" type="button" aria-label="Fermer la navigation" data-sidebar-close>
+            <button class="absolute right-3 top-3 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 lg:hidden" type="button" aria-label="Fermer la navigation" data-sidebar-close>
                 <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
             </button>
         </div>
 
-        <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-6" aria-label="Navigation administration">
+        <nav class="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4" aria-label="Navigation administration">
             @foreach ($navigationSections as $section)
                 <div>
-                    <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{{ $section['label'] }}</p>
+                    <p class="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-300">{{ $section['label'] }}</p>
                     <div class="space-y-1">
                         @foreach ($section['items'] as $item)
                             <x-admin.nav-item :label="$item['label']" :route="$item['route']" />
@@ -68,9 +66,9 @@
             @endforeach
         </nav>
 
-        <div class="border-t border-white/10 p-4">
+        <div class="border-t border-white/10 p-3">
             <div class="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-200">{{ $administratorInitials ?: 'AD' }}</span>
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-xs font-bold text-brand-200">{{ $administratorInitials ?: 'AD' }}</span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-xs font-semibold text-slate-200">{{ $administratorName }}</p>
                     <p class="mt-0.5 text-[10px] text-slate-500">Administrateur</p>
@@ -84,11 +82,11 @@
     <div class="min-h-screen lg:pl-[17rem]">
         <header class="sticky top-0 z-20 flex min-h-[4.5rem] items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
             <div class="flex min-w-0 items-center gap-3">
-                <button class="-ml-2 rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden" type="button" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="admin-sidebar" data-sidebar-toggle>
+                <button class="-ml-2 rounded-lg p-2 text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600 lg:hidden" type="button" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="admin-sidebar" data-sidebar-toggle>
                     <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:block">TCMS <span aria-hidden="true">/</span> Administrationistration</p>
+                    <p class="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700 sm:block">TCMS <span aria-hidden="true">/</span> Administration</p>
                     <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:mt-0.5 sm:text-lg">@yield('heading', 'Tableau de bord')</h1>
                 </div>
             </div>
@@ -97,7 +95,7 @@
                     <p class="text-xs font-semibold text-slate-800">{{ $administratorName }}</p>
                     <p class="text-[10px] text-slate-500">Administrateur du centre</p>
                 </div>
-                <span class="hidden h-9 w-9 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-xs font-bold text-indigo-700 sm:flex" aria-hidden="true">{{ $administratorInitials ?: 'AD' }}</span>
+                <span class="hidden h-9 w-9 items-center justify-center rounded-full border border-brand-100 bg-brand-50 text-xs font-bold text-brand-700 sm:flex" aria-hidden="true">{{ $administratorInitials ?: 'AD' }}</span>
                 <span class="hidden h-7 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

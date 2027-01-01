@@ -7,35 +7,44 @@
 @section('content')
     @php($greeting = now()->hour < 12 ? 'Bonjour' : (now()->hour < 17 ? 'Bon après-midi' : 'Bonsoir'))
 
-    <div class="mb-6 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">Vue d’ensemble du centre</p>
-            <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-950">{{ $greeting }}</h2>
-            <p class="mt-1 max-w-2xl text-sm text-slate-500">Les totaux en MAD correspondent aux paiements reçus moins les remboursements sur la période sélectionnée.</p>
-        </div>
-        <form class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-200/40" method="GET" action="{{ route('admin.dashboard') }}" aria-label="Filtrer la période du tableau de bord">
-            <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                <x-admin.input name="from" label="Du" type="date" :value="$from" required />
-                <x-admin.input name="to" label="Au" type="date" :value="$to" required />
-                <x-admin.button type="submit" class="w-full sm:w-auto">
-                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M7 12h10m-7 5h4"/></svg>
-                    Appliquer les filtres
-                </x-admin.button>
+    <div style="background: linear-gradient(135deg, #0d2345 0%, #153a72 58%, #184d9b 100%)" class="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 p-5 text-white shadow-lg shadow-brand-950/10 sm:p-7">
+        <div class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-brand-300/15"></div>
+        <div class="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-brand-300/10"></div>
+        <div class="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.9fr)] xl:items-center">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand-200">{{ now()->locale(app()->getLocale())->translatedFormat('l d F Y') }}</p>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ $greeting }}, {{ auth()->user()->name }}</h2>
+                <p class="mt-2 max-w-2xl text-sm leading-6 text-brand-100/90">Pilotez l’activité du centre et consultez les indicateurs clés de votre établissement.</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <a href="{{ route('admin.enrollments.create') }}"><x-admin.button type="button" size="sm" variant="on-brand"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>Nouvelle inscription</x-admin.button></a>
+                    <a href="{{ route('admin.payments.create') }}"><x-admin.button type="button" variant="on-brand-soft" size="sm">Enregistrer un paiement</x-admin.button></a>
+                    <a href="{{ route('admin.schedules.create') }}"><x-admin.button type="button" variant="on-brand-soft" size="sm">Planifier une séance</x-admin.button></a>
+                </div>
             </div>
-        </form>
+            <form class="rounded-2xl border border-brand-100 bg-white p-3 text-slate-900 shadow-lg shadow-brand-950/10 sm:p-4" method="GET" action="{{ route('admin.dashboard') }}" aria-label="Filtrer la période du tableau de bord">
+                <p class="mb-3 px-1 text-sm font-semibold text-brand-950">Période des indicateurs</p>
+                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                    <x-admin.input name="from" label="Du" type="date" :value="$from" required />
+                    <x-admin.input name="to" label="Au" type="date" :value="$to" required />
+                    <x-admin.button type="submit" class="w-full sm:w-auto">
+                        Appliquer
+                    </x-admin.button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <section aria-label="Indicateurs clés du centre" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <x-admin.kpi-card label="Nombre total d’étudiants" :value="number_format($dashboard['counts']['students'])" caption="Tous les dossiers étudiants" tone="indigo" />
-        <x-admin.kpi-card label="Étudiants actifs" :value="number_format($dashboard['counts']['active_students'])" caption="Actuellement actifs" tone="emerald" />
-        <x-admin.kpi-card label="Nombre total de formateurs" :value="number_format($dashboard['counts']['trainers'])" caption="Dossiers des formateurs" tone="sky" />
-        <x-admin.kpi-card label="Nombre total de formations" :value="number_format($dashboard['counts']['courses'])" caption="Formations disponibles" tone="indigo" />
-        <x-admin.kpi-card label="Groupes de formation actifs" :value="number_format($dashboard['counts']['active_training_groups'])" caption="En cours" tone="emerald" />
-        <x-admin.kpi-card label="Nombre total d’inscriptions" :value="number_format($dashboard['counts']['total_enrollments'])" caption="Toutes les inscriptions enregistrées" tone="sky" />
-        <x-admin.kpi-card label="Inscriptions actives" :value="number_format($dashboard['counts']['active_enrollments'])" caption="Hors inscriptions en attente" tone="amber" />
-        <x-admin.kpi-card label="Revenu net" :value="\App\Support\MadFormatter::format($dashboard['revenue'])" :caption="$from.' au '.$to" tone="emerald" />
-        <x-admin.kpi-card label="Soldes restants" :value="\App\Support\MadFormatter::format($dashboard['outstanding_balances'])" caption="Inscriptions en attente et actives" tone="amber" />
-        <x-admin.kpi-card label="Rémunération due aux formateurs" :value="\App\Support\MadFormatter::format($dashboard['trainer_payable'])" :caption="'Avances non affectées : '.\App\Support\MadFormatter::format($dashboard['trainer_advance_credit'])" tone="rose" />
+        <x-admin.kpi-card label="Nombre total d’étudiants" :value="number_format($dashboard['counts']['students'])" caption="Tous les dossiers étudiants" tone="brand" />
+        <x-admin.kpi-card label="Étudiants actifs" :value="number_format($dashboard['counts']['active_students'])" caption="Actuellement actifs" tone="brand" />
+        <x-admin.kpi-card label="Nombre total de formateurs" :value="number_format($dashboard['counts']['trainers'])" caption="Dossiers des formateurs" tone="brand" />
+        <x-admin.kpi-card label="Nombre total de formations" :value="number_format($dashboard['counts']['courses'])" caption="Formations disponibles" tone="brand" />
+        <x-admin.kpi-card label="Groupes de formation actifs" :value="number_format($dashboard['counts']['active_training_groups'])" caption="En cours" tone="brand" />
+        <x-admin.kpi-card label="Nombre total d’inscriptions" :value="number_format($dashboard['counts']['total_enrollments'])" caption="Toutes les inscriptions enregistrées" tone="brand" />
+        <x-admin.kpi-card label="Inscriptions actives" :value="number_format($dashboard['counts']['active_enrollments'])" caption="Hors inscriptions en attente" tone="brand" />
+        <x-admin.kpi-card label="Revenu net" :value="\App\Support\MadFormatter::format($dashboard['revenue'])" :caption="$from.' au '.$to" tone="brand" />
+        <x-admin.kpi-card label="Soldes restants" :value="\App\Support\MadFormatter::format($dashboard['outstanding_balances'])" caption="Inscriptions en attente et actives" tone="brand" />
+        <x-admin.kpi-card label="Rémunération due aux formateurs" :value="\App\Support\MadFormatter::format($dashboard['trainer_payable'])" :caption="'Avances non affectées : '.\App\Support\MadFormatter::format($dashboard['trainer_advance_credit'])" tone="brand" />
     </section>
 
     <section class="mt-7" aria-labelledby="analytics-heading">
@@ -44,7 +53,7 @@
                 <h2 id="analytics-heading" class="text-base font-semibold text-slate-900">Analyse des performances</h2>
                 <p class="mt-1 text-xs text-slate-500">Tendances mensuelles, présences et état des paiements.</p>
             </div>
-            <p class="text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($from)->locale(app()->getLocale())->translatedFormat('j M Y') }} – {{ \Illuminate\Support\Carbon::parse($to)->locale(app()->getLocale())->translatedFormat('j M Y') }}</p>
+            <p class="text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($from)->locale(app()->getLocale())->translatedFormat('d/m/Y') }} – {{ \Illuminate\Support\Carbon::parse($to)->locale(app()->getLocale())->translatedFormat('d/m/Y') }}</p>
         </div>
 
         <div class="grid gap-4 xl:grid-cols-2">
@@ -122,7 +131,7 @@
                             <tr class="transition hover:bg-slate-50/70">
                                 <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-800">{{ $enrollment->student->first_name }} {{ $enrollment->student->last_name }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $enrollment->trainingGroup->code }}</td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $enrollment->enrolled_at->locale(app()->getLocale())->translatedFormat('j M Y') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $enrollment->enrolled_at->locale(app()->getLocale())->translatedFormat('d/m/Y') }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5"><x-admin.status-badge :status="$enrollment->status" /></td>
                             </tr>
                         @endforeach
@@ -143,7 +152,7 @@
                                 <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-800">{{ $payment->enrollment->student->first_name }} {{ $payment->enrollment->student->last_name }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-800">{{ \App\Support\MadFormatter::format($payment->amount, $payment->currency_code) }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ match ($payment->paymentMethod->code) { 'cash' => 'Espèces', 'bank_transfer' => 'Virement bancaire', 'other' => 'Autre', default => $payment->paymentMethod->name } }}</td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $payment->paid_at->locale(app()->getLocale())->translatedFormat('j M Y') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $payment->paid_at->locale(app()->getLocale())->translatedFormat('d/m/Y') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -165,7 +174,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($dashboard['upcoming_sessions'] as $session)
                             <tr class="transition hover:bg-slate-50/70">
-                                <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-800">{{ $session->starts_at->locale(app()->getLocale())->translatedFormat('j M Y · H:i') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 font-medium text-slate-800">{{ $session->starts_at->locale(app()->getLocale())->translatedFormat('d/m/Y · H:i') }}</td>
                                 <td class="px-5 py-3.5 text-slate-700">{{ $session->trainingGroup->course->name }} <span class="text-slate-400">({{ $session->trainingGroup->code }})</span></td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $session->trainer->first_name }} {{ $session->trainer->last_name }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $session->classroom->name }}</td>

@@ -15,7 +15,7 @@
 
     <x-admin.card>
         <div class="border-b border-slate-100 bg-slate-50/70 p-6 sm:p-8">
-            <p class="text-xs font-bold uppercase tracking-widest text-indigo-700">Training Centre · Reçu officiel</p>
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Training Centre · Reçu officiel</p>
             <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">{{ $item->receipt_number }}</h2>
             <p class="mt-1 text-sm text-slate-500">Paiement enregistré avec succès.</p>
         </div>
@@ -34,7 +34,7 @@
             </div>
             <div>
                 <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Date et mode de paiement</dt>
-                <dd class="mt-1 font-semibold text-slate-900">{{ $item->paid_at->locale(app()->getLocale())->translatedFormat('j M Y à H:i') }} · {{ match ($item->paymentMethod->code) { 'cash' => 'Espèces', 'bank_transfer' => 'Virement bancaire', 'other' => 'Autre', default => $item->paymentMethod->name } }}</dd>
+                <dd class="mt-1 font-semibold text-slate-900">{{ $item->paid_at->locale(app()->getLocale())->translatedFormat('d/m/Y à H:i') }} · {{ match ($item->paymentMethod->code) { 'cash' => 'Espèces', 'bank_transfer' => 'Virement bancaire', 'other' => 'Autre', default => $item->paymentMethod->name } }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-medium uppercase tracking-wide text-slate-500">Référence</dt>
@@ -53,7 +53,7 @@
                     @foreach ($item->reversals as $reversal)
                         <li class="text-sm text-slate-600">
                             {{ $reversal->currency_code ?? $item->currency_code }} {{ number_format((float) $reversal->amount, 2) }}
-                            · {{ $reversal->reason }} · {{ $reversal->reversed_at->locale(app()->getLocale())->translatedFormat('j M Y') }}
+                            · {{ $reversal->reason }} · {{ $reversal->reversed_at->locale(app()->getLocale())->translatedFormat('d/m/Y') }}
                         </li>
                     @endforeach
                 </ul>
